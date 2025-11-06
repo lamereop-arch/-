@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر الأبطال - البدء من جديد</title>
+    <style>
+        /* ====================================
+           1. قواعد CSS العامة
+           ==================================== */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            text-align: right;
+            direction: rtl;
+        }
+        header {
+            background-color: #007bff;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .container h2 {
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: #007bff;
+        }
+
+        /* ====================================
+           2. تصميم واجهة التسجيل (Registration)
+           ==================================== */
+        #registration-page {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #007bff;
+            padding: 20px;
+            flex-direction: column;
+            text-align: right;
+        }
+        .register-form-box {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .submit-btn {
+            background-color: #28a745;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        
+        #shop-view, #payment-page {
+            display: none; 
+        }
+
+        /* ====================================
+           3. تصميم المتجر (Product Grid)
+           ==================================== */
+        .product-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .product-card {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            width: calc(33.333% - 20px); 
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.3s;
+            box-sizing: border-box;
+        }
+        .product-card img {
+            max-width: 100px;
+            height: auto;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        .product-card p {
+            font-size: 1.1em;
+            color: #555;
+            min-height: 45px;
+        }
+        .price {
+            font-weight: bold;
+            color: #28a745;
+            font-size: 1.3em;
+            margin: 10px 0;
+        }
+        .buy-button {
+            background-color: #ffc107;
+            color: #333;
+            border: none;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            display: block;
+            margin-top: 15px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        /* تصميم خاص لبطاقات الهدايا (2 في الصف) */
+        #gift-cards-grid .product-card {
+            width: calc(50% - 10px);
+        }
+
+        /* ====================================
+           4. تصميم النافذة المنبثقة (Modal)
+           ==================================== */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4); 
+            padding-top: 60px;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 500px;
+        }
+        .option-buy-button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        /* ====================================
+           5. تصميم واجهة الدفع (Payment Page)
+           ==================================== */
+        .contact-info a {
+            color: #007bff !important; 
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="registration-page">
+        <div class="register-form-box">
+            <h2>🎉 إنشاء حساب جديد للانطلاق في المتجر</h2>
+            <form id="registration-form">
+                <div class="form-group"><label for="firstName">الاسم الأول:</label><input type="text" id="firstName" required></div>
+                <div class="form-group"><label for="lastName">اللقب (العائلة):</label><input type="text" id="lastName" required></div>
+                <div class="form-group"><label for="email">البريد الإلكتروني (الإيميل):</label><input type="email" id="email" required></div>
+                <div class="form-group"><label for="password">كلمة السر:</label><input type="password" id="password" required></div>
+                <div class="form-group"><label for="age">العمر:</label><input type="number" id="age" min="10" max="99" required></div>
+                <button type="submit" class="submit-btn">إنشاء حساب ودخول المتجر</button>
+            </form>
+            <p id="reg-message" style="text-align: center; color: red; margin-top: 15px; display: none;"></p>
+        </div>
+    </div>
+
+
+    <div id="shop-view">
+        <header>
+            <h1>💎 متجر الأبطال الإلكتروني 🎮</h1>
+            <p>أسرع طريقة لشحن ألعابك المفضلة وشراء البطاقات!</p>
+        </header>
+        
+        <div class="container">
+            <h2>شحن الألعاب الفورية</h2>
+            <div class="product-grid">
+
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/100x100?text=PUBG+UC" alt="شدات ببجي موبايل">
+                    <h3>🔥 شدات ببجي موبايل (UC)</h3>
+                    <p>اشحن حسابك بأمان واستمتع بالمميزات الحصرية.</p>
+                    <button class="buy-button" onclick="openModal('PUBG UC')">شراء الآن</button>
+                </div>
+
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/100x100?text=FreeFire+Diamonds" alt="جواهر فري فاير">
+                    <h3>✨ جواهر فري فاير (Diamonds)</h3>
+                    <p>أحصل على أندر الأزياء والأسلحة!</p>
+                    <button class="buy-button" onclick="openModal('Free Fire Diamonds')">شراء الآن</button>
+                </div>
+
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/100x100?text=Roblox+Robux" alt="روبلوكس روبوكس">
+                    <h3>💰 روبلوكس (Robux)</h3>
+                    <p>عملة لعبة Roblox لشراء الإضافات داخل اللعبة.</p>
+                    <button class="buy-button" onclick="openModal('Roblox Robux')">شراء الآن</button>
+                </div>
+
+            </div>
+
+            <hr style="margin: 40px 0;">
+
+            <h2>بطاقات الشراء والخدمات</h2>
+            <div class="product-grid" id="gift-cards-grid">
+
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/100x100?text=Google+Play" alt="بطاقة جوجل بلاي">
+                    <h3>💳 بطاقة جوجل بلاي</h3>
+                    <p>لشراء التطبيقات والألعاب والأفلام من متجر Google Play.</p>
+                    <p class="price">بطاقة 100$ بسعر 105 دولار</p> 
+                    <button class="buy-button" onclick="goToPaymentPage('بطاقة جوجل بلاي 100$ - 105 دولار')">شراء الآن</button>
+                </div>
+
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/100x100?text=Amazon" alt="بطاقة أمازون">
+                    <h3>🎁 بطاقة أمازون</h3>
+                    <p>لتسوق ملايين المنتجات من موقع Amazon العالمي.</p>
+                    <p class="price">بطاقة 50$ بسعر 53 دولار</p> 
+                    <button class="buy-button" onclick="goToPaymentPage('بطاقة أمازون 50$ - 53 دولار')">شراء الآن</button>
+                </div>
+
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2025 متجر الأبطال. جميع الحقوق محفوظة.</p>
+        </footer>
+    </div>
+
+    <div id="payment-page">
+        <div class="container" style="max-width: 800px;">
+            <button class="buy-button" onclick="goToShopView()" style="width: auto; margin-bottom: 20px; background-color: #6c757d;">
+                🔙 العودة للمتجر
+            </button>
+            <h2>🛒 ملخص الطلب وطرق الدفع</h2>
+
+            <div class="payment-methods">
+                <h3 style="text-align: center; color: #007bff;">طرق الدفع المقبولة:</h3>
+                <ul>
+                    <li>💳 فيزا (VISA)</li>
+                    <li>💰 بايير (Payeer)</li>
+                    <li>🪙 العملات الرقمية (USDT/BTC)</li>
+                </ul>
+                <p id="order-summary" style="text-align: center; font-size: 1.2em; margin-top: 15px; font-weight: bold; color: #d9534f;"></p>
+            </div>
+
+            <div class="contact-info">
+                <h3>لإتمام الدفع والتسليم، يُرجى التواصل معنا:</h3>
+                <p>
+                    للدفع الفوري والتسليم، يُرجى التواصل معنا عبر **تطبيق تيليجرام (Telegram)**:
+                    <br>
+                    **رقم التواصل (Telegram):** <span style="color: #007bff;">+21646863205</span>
+                    <br>
+                    <a href="https://t.me/+21646863205" target="_blank">
+                        (انقر هنا للانتقال مباشرة للمحادثة على التيليجرام)
+                    </a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal()">&times;</span>
+            <h3 id="modal-title" style="color: #007bff; text-align: center;"></h3>
+            <p style="text-align: center; font-style: italic;">اختر الكمية التي ترغب في شرائها:</p>
+            <ul class="options-list" id="modal-options"></ul>
+        </div>
+    </div>
+
+    <script>
+        // **التأكيد على العملة في بيانات المنتج**
+        const productData = {
+            'PUBG UC': [
+                { amount: '600 UC', price: '15 دولار' },
+                { amount: '1500 UC', price: '30 دولار' },
+                { amount: '3500 UC', price: '65 دولار' }
+            ],
+            'Free Fire Diamonds': [
+                { amount: '1000 جوهرة', price: '12 دولار' },
+                { amount: '2000 جوهرة', price: '25 دولار' },
+                { amount: '5600 جوهرة', price: '55 دولار' }
+            ],
+            'Roblox Robux': [
+                { amount: '1200 Robux', price: '18 دولار' },
+                { amount: '4500 Robux', price: '45 دولار' },
+                { amount: '10000 Robux', price: '90 دولار' }
+            ]
+        };
+
+        const modal = document.getElementById('product-modal');
+        const shopView = document.getElementById('shop-view');
+        const paymentPage = document.getElementById('payment-page');
+        const registrationPage = document.getElementById('registration-page');
+        const registrationForm = document.getElementById('registration-form');
+        const regMessage = document.getElementById('reg-message');
+
+        // وظيفة تسجيل الحساب
+        registrationForm.addEventListener('submit', function(event) {
+            event.preventDefault(); 
+            // محاكاة النجاح والتوجيه للمتجر
+            regMessage.style.display = 'block';
+            regMessage.style.color = 'green';
+            regMessage.textContent = '✅ تم إنشاء حسابك بنجاح! يتم تحويلك إلى المتجر...';
+
+            setTimeout(function() {
+                registrationPage.style.display = 'none';
+                shopView.style.display = 'block';
+                window.scrollTo(0, 0); 
+            }, 1500); 
+        });
+
+        // وظيفة فتح النموذج المنبثق (Modal)
+        function openModal(productName) {
+            const modalTitle = document.getElementById('modal-title');
+            const modalOptions = document.getElementById('modal-options');
+            
+            modalTitle.textContent = 'خيارات ' + productName;
+            modalOptions.innerHTML = ''; 
+
+            const options = productData[productName];
+            if (options) {
+                options.forEach(option => {
+                    const listItem = document.createElement('li');
+                    listItem.innerHTML = `
+                        <span>${option.amount}</span>
+                        <span style="font-weight: bold; color: #d9534f;">${option.price}</span>
+                        <button class="option-buy-button" 
+                            onclick="goToPaymentPage('${productName} - ${option.amount} - ${option.price}')">
+                            شراء
+                        </button>
+                    `;
+                    modalOptions.appendChild(listItem);
+                });
+            }
+
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        function goToPaymentPage(summaryText) {
+            const orderSummary = document.getElementById('order-summary');
+            closeModal();
+            shopView.style.display = 'none';
+            paymentPage.style.display = 'block';
+            orderSummary.textContent = `طلـبـك: ${summaryText}`;
+            window.scrollTo(0, 0);
+        }
+
+        function goToShopView() {
+            paymentPage.style.display = 'none';
+            shopView.style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
